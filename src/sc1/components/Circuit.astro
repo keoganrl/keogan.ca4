@@ -1,0 +1,91 @@
+---
+// Circuit drawings for the notes, as inline SVG in the page's own ink. No
+// colour literals: strokes use currentColor and fills use tokens, so they flip
+// with dark mode like everything else.
+interface Props { name: 'jj' | 'squids'; caption?: string }
+const { name, caption } = Astro.props;
+
+// A junction drawn as the usual cross on a wire, centred at (x, y).
+const cross = (x: number, y: number, s = 7) => `M ${x - s} ${y - s} L ${x + s} ${y + s} M ${x + s} ${y - s} L ${x - s} ${y + s}`;
+const zigzag = (x: number, y0: number, y1: number) => {
+  const h = (y1 - y0) / 6;
+  let d = `M ${x} ${y0}`;
+  for (let i = 0; i < 6; i++) d += ` L ${x + (i % 2 ? -5 : 5)} ${y0 + h * (i + 0.5)}`;
+  return d + ` L ${x} ${y1}`;
+};
+const coilV = (x: number, y0: number, y1: number, turns = 4) => {
+  const h = (y1 - y0) / turns;
+  let d = `M ${x} ${y0}`;
+  for (let i = 0; i < turns; i++) d += ` a ${h / 2} ${h / 2} 0 0 1 0 ${h}`;
+  return d;
+};
+---
+
+<figure class={`circuit ${name}`}>
+  {name === 'jj' && (
+    <svg viewBox="0 0 400 140" role="img" aria-label="A Josephson junction: two superconductors with a thin barrier, its circuit symbol, and its model with a resistor and capacitor in parallel">
+      {/* (a) the physical sandwich */}
+      <rect x="14" y="30" width="46" height="62" class="s" />
+      <rect x="60" y="30" width="7" height="62" class="barrier" />
+      <rect x="67" y="30" width="46" height="62" class="s" />
+      <text x="37" y="66" class="t mid">S</text>
+      <text x="63.5" y="108" class="t mid small">barrier</text>
+      <text x="90" y="66" class="t mid">S</text>
+      <text x="63.5" y="132" class="t mid small">(a) the device</text>
+      {/* (b) the symbol */}
+      <path d="M 200 18 V 92" class="w" />
+      <path d={cross(200, 55)} class="w thick" />
+      <text x="214" y="59" class="t">I<tspan class="sub" dy="3">c</tspan></text>
+      <text x="200" y="132" class="t mid small">(b) the symbol</text>
+      {/* (c) the RCSJ model */}
+      <path d="M 290 22 H 380 M 290 92 H 380 M 335 22 V 10 M 335 92 V 104" class="w" />
+      <path d="M 300 22 V 92" class="w" />
+      <path d={cross(300, 57)} class="w thick" />
+      <path d={zigzag(335, 36, 78)} class="w" />
+      <path d="M 335 22 V 36 M 335 78 V 92" class="w" />
+      <path d="M 370 22 V 53 M 360 53 H 380 M 360 61 H 380 M 370 61 V 92" class="w" />
+      <text x="306" y="84" class="t small">I<tspan class="sub" dy="3">c</tspan></text>
+      <text x="344" y="61" class="t small">R</text>
+      <text x="384" y="61" class="t small">C</text>
+      <text x="335" y="132" class="t mid small">(c) the model</text>
+    </svg>
+  )}
+  {name === 'squids' && (
+    <svg viewBox="0 0 400 180" role="img" aria-label="A dc SQUID, a loop with two junctions and a bias current through it, and an rf SQUID, a loop with one junction coupled to a flux line">
+      {/* dc SQUID */}
+      <path d="M 50 45 H 150 V 135 H 50 Z" class="w" />
+      <path d={cross(50, 90)} class="w thick" />
+      <path d={cross(150, 90)} class="w thick" />
+      <path d="M 100 12 V 45 M 100 135 V 162" class="w" />
+      <path d="M 95 22 L 100 30 L 105 22" class="w" />
+      <text x="110" y="26" class="t">I</text>
+      <text x="100" y="95" class="t mid">Φ</text>
+      <text x="100" y="178" class="t mid small">dc SQUID: two junctions</text>
+      {/* rf SQUID */}
+      <path d="M 265 45 H 355 V 135 H 265 Z" class="w" />
+      <path d={cross(355, 90)} class="w thick" />
+      <path d={coilV(240, 58, 122, 4)} class="w" />
+      <path d="M 240 58 V 40 M 240 122 V 140" class="w" />
+      <text x="230" y="34" class="t small end">flux</text>
+      <text x="230" y="46" class="t small end">line</text>
+      <text x="310" y="95" class="t mid">Φ</text>
+      <text x="300" y="178" class="t mid small">rf SQUID: one junction</text>
+    </svg>
+  )}
+  {caption && <figcaption set:html={caption} />}
+</figure>
+
+<style>
+  .circuit { margin: 2rem 0; color: var(--ink); }
+  svg { display: block; width: 100%; height: auto; max-width: 560px; margin-inline: auto; overflow: visible; }
+  .w { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .w.thick { stroke-width: 1.8; }
+  .s { fill: var(--hairline); stroke: currentColor; stroke-width: 1.2; }
+  .barrier { fill: var(--whisper); stroke: currentColor; stroke-width: 1.2; }
+  .t { font-family: inherit; font-size: 13px; fill: currentColor; }
+  .t.small { font-size: 11px; fill: var(--muted); }
+  .t.mid { text-anchor: middle; }
+  .t.end { text-anchor: end; }
+  .sub { font-size: 9px; }
+  figcaption { margin-top: 0.75rem; font-size: 0.85rem; color: var(--faint); text-align: center; }
+</style>

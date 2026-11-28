@@ -1,0 +1,15 @@
+---
+// An inline check question, looked up by id in this module's question bank.
+import CheckIsland from './Check.svelte';
+import { BANKS } from '../questions';
+import { renderQuestion } from '../lib/tex';
+import { moduleFromUrl } from '../lib/route';
+
+interface Props { id: string; label?: string }
+const { id, label } = Astro.props;
+const module = moduleFromUrl(Astro.url);
+const q = BANKS[module]?.checks.find((c) => c.id === id);
+if (!q) throw new Error(`No check "${id}" in the ${module} question bank`);
+---
+
+<CheckIsland client:visible module={module} q={renderQuestion(q)} label={label} />

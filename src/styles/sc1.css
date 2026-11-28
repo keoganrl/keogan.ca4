@@ -1,0 +1,88 @@
+/* SC1 course: shared pieces on top of global.css. Tokens only, no colour
+   literals, so everything here is dark-correct for free. Component-specific
+   styles live in each Svelte/Astro component. */
+
+/* Pills: the same shape as the site's tag filters and guestbook button. */
+.sc1-pill {
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 2rem;
+  padding: 0.35rem 0.95rem;
+  cursor: pointer;
+  color: var(--muted);
+  transition: border-color 0.15s, color 0.15s;
+}
+.sc1-pill.is-on { border-color: var(--ink); color: var(--ink); }
+.sc1-pill.quiet { border-color: transparent; padding-inline: 0.5rem; }
+.sc1-pill:disabled { opacity: 0.45; cursor: default; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sc1-pill { transition: border-color 1s ease, color 1s ease; }
+  .sc1-pill:not(:disabled):hover {
+    border-color: var(--faint);
+    color: var(--ink);
+    transition: border-color 0.1s ease, color 0.1s ease;
+  }
+  .sc1-pill.quiet:not(:disabled):hover { border-color: transparent; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 0.24em; }
+}
+
+/* A framed block for anything you interact with: checks, quizzes, sims. */
+.sc1-box {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  corner-shape: var(--corner);
+  padding: 1.1rem 1.1rem 1.25rem;
+}
+@media (min-width: 768px) {
+  .sc1-box { padding: 1.4rem 1.6rem 1.5rem; }
+}
+
+.sc1-kicker {
+  font-size: 0.8rem;
+  color: var(--faint);
+  margin: 0 0 0.75rem !important;
+  letter-spacing: 0.01em;
+}
+
+/* Range inputs: monochrome. */
+.sc1 input[type='range'] { accent-color: var(--ink); }
+
+/* KaTeX: a touch larger than body text in Charter reads as the same size. */
+.sc1 .katex { font-size: 1.08em; }
+.sc1 .katex-display { margin: 1.25rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+.sc1 .katex-display > .katex { font-size: 1.12em; }
+
+/* Prose extras the writing pages don't need. */
+/* Markdown lists only (they carry no class); component lists style themselves. */
+.sc1 .article-body :is(ul, ol):not([class]) { padding-left: 1.25rem; margin: 0 0 1.25rem; }
+.sc1 .article-body :is(ul, ol):not([class]) > li { margin: 0 0 0.4rem; }
+.sc1 .article-body strong { color: var(--ink); }
+.sc1 .article-body table { width: 100%; border-collapse: collapse; margin: 1.25rem 0 1.75rem; font-size: 0.95rem; }
+.sc1 .article-body th { text-align: left; font-weight: 400; color: var(--faint); font-size: 0.85rem; padding: 0 0.75rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+.sc1 .article-body td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+.sc1 .article-body blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 2px solid var(--rule); color: var(--muted); }
+
+/* Disclosures: hints, solutions, faded steps. */
+.sc1 details { margin: 0.75rem 0; }
+.sc1 summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--muted);
+  list-style: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.sc1 summary::-webkit-details-marker { display: none; }
+.sc1 summary::before { content: '+'; color: var(--faint); width: 0.7rem; display: inline-block; }
+.sc1 details[open] > summary::before { content: '\2212'; }
+.sc1 details > .reveal { padding: 0.5rem 0 0 1.1rem; border-left: 2px solid var(--hairline); margin: 0.5rem 0 0 0.25rem; }
+.sc1 details > .reveal > :last-child { margin-bottom: 0; }
+
+.sc1 :target { scroll-margin-top: 2rem; }
