@@ -1,0 +1,19 @@
+---
+// A worked example with some steps left for you. Each <Faded> is one example;
+// put plain steps and <Check> blanks inside, in order.
+interface Props { title: string; kind: 'worked' | 'faded' | 'solo' }
+const { title, kind } = Astro.props;
+const label = { worked: 'Worked example', faded: 'Faded example', solo: 'On your own' }[kind];
+---
+
+<div class={`example ${kind}`}>
+  <p class="head"><span class="kind">{label}</span><span class="title">{title}</span></p>
+  <slot />
+</div>
+
+<style>
+  .example { margin: 0 0 2.75rem; }
+  .head { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; margin: 0 0 0.75rem !important; }
+  .kind { font-size: 0.85rem; color: var(--faint); }
+  .title { color: var(--ink); font-weight: 700; }
+</style>

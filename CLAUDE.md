@@ -491,3 +491,32 @@ can never surface to the host as "ending the game failed".
 which prints live stats as a pasteable markdown table for an ordinary Claude chat;
 that is how the current profile prompt was arrived at. `npm run lab` is for
 comparing variants against the shipped prompt with repeats and across models.
+
+## SC1 course (/sc1)
+
+A self-study course, "Superconducting Circuits 1". Not linked from the site yet:
+pages are `noindex` and left out of the sitemap until it is ready to be found.
+
+- **One MDX file per module** in `src/content/sc1/<id>.mdx`, where `<id>` is the
+  module's id in `src/sc1/lib/syllabus.ts`. The syllabus is the single list of every
+  module (written or not), its number, title and order; the course home, the module
+  nav and the spaced-review picker all read it. Writing a module = adding its MDX
+  file plus its question bank in `src/sc1/questions/<id>.ts` (register it in
+  `questions/index.ts`).
+- **Every module follows the seven steps** in `STEPS`, each wrapped in `<Step>`.
+  Components find their module from the URL, so MDX tags never repeat it.
+- **Math is rendered at build time.** MDX goes through remark-math + rehype-katex;
+  question-bank strings go through `tex()` in `src/sc1/lib/tex.ts` before they are
+  handed to an island. No KaTeX script ships to the browser, only its CSS and fonts.
+- **Nothing is ever locked.** Progress lives in localStorage (`sc1:progress:v1`,
+  `src/sc1/lib/progress.ts`) and only drives ticks, scores and "suggested next".
+  The 80% quiz mark is advice. Don't add gating.
+- **Sims are Svelte islands with no code shown to learners.** Physics goes in
+  `src/sc1/lib/sims/*.ts` with vitest tests that pin the behaviour the lab text
+  promises (e.g. `jtl.test.ts`: one quantum delivered at defaults, stalls at zero
+  bias, latches when underdamped). If the lab text quotes a number, a test should
+  hold it.
+- A bound Svelte prop with a fallback can't be bound to `undefined`
+  (`props_invalid_value`): give every quiz answer a `''` key before it renders.
+- Building locally needs `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` set
+  (any value) or /chips pages fail to prerender; same for vitest's recapRelay suite.

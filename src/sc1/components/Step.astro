@@ -1,0 +1,38 @@
+---
+// One of the seven steps of a module: a numbered section with a "done" toggle.
+import { STEPS, type StepId } from '../lib/syllabus';
+import { moduleFromUrl } from '../lib/route';
+import StepDone from './StepDone.svelte';
+
+interface Props {
+  step: StepId;
+  /** Steps that tick themselves (the quiz) skip the manual toggle. */
+  toggle?: boolean;
+}
+const { step, toggle = true } = Astro.props;
+const i = STEPS.findIndex((s) => s.id === step);
+if (i < 0) throw new Error(`Unknown step: ${step}`);
+const module = moduleFromUrl(Astro.url);
+---
+
+<section class="step" id={step} aria-labelledby={`${step}-h`}>
+  <h2 id={`${step}-h`}><span class="n">{i + 1}</span>{STEPS[i].title}</h2>
+  <slot />
+  {toggle && <StepDone client:visible module={module} step={step} />}
+</section>
+
+<style>
+  .step { margin: 0 0 5rem; }
+  h2 {
+    font-family: 'Libre Baskerville', Georgia, serif !important;
+    font-weight: 400 !important;
+    font-size: 1.35rem !important;
+    margin: 0 0 1.5rem !important;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+  }
+  .n { font-family: Charter, Georgia, serif; font-size: 0.85rem; color: var(--faint); }
+</style>
