@@ -11,6 +11,12 @@ export default defineConfig({
     },
   }),
   site: 'https://keogan.ca',
+  // "How I Record" and "How I Draw" used to be their own project pages; they
+  // are now the closing sections of the pages they describe.
+  redirects: {
+    '/projects/how-i-record': '/projects/piano-covers#how-i-record',
+    '/projects/how-i-draw': '/projects/graphite-cars#how-i-draw',
+  },
   integrations: [
     svelte(),
     sitemap({
