@@ -1,6 +1,7 @@
 ---
 import { Image, Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HomePhoto from '../components/HomePhoto.astro';
 import canoe from '../assets/images/canoe.jpg';
 import portrait from '../assets/images/portrait.jpg';
 import linkedin from '../assets/images/linkedin.png';
@@ -8,16 +9,25 @@ import mail from '../assets/images/mail.png';
 
 // The edition mark at the foot of the page. Hardcoded: it dates this version of
 // the site, so it changes when the site does, not when the calendar does.
-const YEAR = '2026';
+const YEAR = '2027';
+
+// Which screens get the photo instead (HomePhoto.astro): from a small tablet held
+// sideways up, in any window between 4:3 and 7:3. Narrower than that and the canoe
+// on the left leaves the frame; wider and what is left of the photo is mostly
+// water; smaller and the type gets too small to read. It goes by the window, not
+// the monitor. Everyone else (phones, upright tablets, half-width windows,
+// ultrawides) gets the page below, unchanged.
+const PHOTO = '(min-width: 1000px) and (min-aspect-ratio: 4/3) and (max-aspect-ratio: 7/3)';
 
 // One set of image props for both layouts, so the desktop and mobile copies
-// share a single srcset (and so a single download).
+// share a single srcset (and so a single download). Hidden behind the photo they
+// still load, so there they ask for the smallest size.
 const canoeProps = {
   src: canoe,
   alt: 'Canoe on still water',
   formats: ['avif', 'webp'],
   widths: [560, 1080, 1600],
-  sizes: '(min-width: 1100px) min(560px, 40vw), 66vw',
+  sizes: `${PHOTO} 1px, (min-width: 1100px) min(560px, 40vw), 66vw`,
   loading: 'eager',
 } as const;
 const portraitProps = {
@@ -25,7 +35,7 @@ const portraitProps = {
   alt: 'Portrait of Keogan Larade',
   formats: ['avif', 'webp'],
   widths: [300, 600],
-  sizes: '(min-width: 1100px) 280px, 33vw',
+  sizes: `${PHOTO} 1px, (min-width: 1100px) 280px, 33vw`,
   loading: 'eager',
 } as const;
 ---
@@ -34,6 +44,13 @@ const portraitProps = {
   description="Keogan Larade — writing, projects, and notes on quantum computing, music, and art."
   bodyClass="is-home"
 >
+  <style is:inline set:html={`@media ${PHOTO} {
+    html { overscroll-behavior-y: none; }
+    .is-home .home-photo { display: block; }
+    .is-home :is(.home-desktop, .home-mobile) { display: none; }
+  }`} />
+  <HomePhoto when={PHOTO} year={YEAR} />
+
   <div class="home-desktop">
     <aside class="home-rail">
       <ul class="home-directory">
@@ -114,7 +131,7 @@ const portraitProps = {
 <style>
   .home-desktop { display: none; }
 
-  /* ---- 2026 ----------------------------------------------------------------
+  /* ---- 2027 ----------------------------------------------------------------
      An edition mark in the faint grey. Desktop: centred at the foot of the
      viewport, out of the grid's flow so the split above does not move.
      Mobile: its own line under the social icons, at the very end of the page. */

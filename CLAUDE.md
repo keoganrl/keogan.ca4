@@ -330,11 +330,37 @@ takes a token.
 - **The home page's desktop split is pure CSS** (one grid row as tall as the content;
   the rail stretches to it). It replaced a script that measured on every resize and
   reproduces it to the pixel at 1100, 1440 and 1920 wide.
-- The `2026` (foot of the viewport on desktop,
-  under the social icons on mobile) is hardcoded on purpose: it dates this version
-  of the site.
+- The `2027` (`YEAR` in `index.astro`: foot of the viewport on desktop, under the
+  social icons on mobile and on the photo) is hardcoded on purpose: it dates this
+  version of the site.
 - `:focus-visible` and `prefers-reduced-motion` are handled once, at the top and the
   foot of `global.css`. /chips has its own, per component.
+
+## The photo home page
+
+Tablets and desktops get a different home page: his photo of the lake, edge to edge
+and softly moving, with the same few words on it (`HomePhoto.astro`). **`PHOTO` in
+`index.astro` is the one place that decides who gets it**: a window at least 1000px
+wide and between 4:3 and 7:3, for the reasons in the comment there. Every other screen
+gets the older page, unchanged, and downloads none of the photo. So the home page's
+links now exist three times: desktop, mobile and photo.
+
+- **CSS alone places everything**, in `--u` (a 1440th of the photo's width) from
+  `--shore` (where the far shore meets the water), so the words keep their spot on the
+  photo in any window. The canvas reads the photo's place off the `<img>` under it.
+- **It is drawn live, not a video.** `src/lib/lake/` puts the layers in
+  `src/assets/lake/` back together about 30 times a second with WebGL2, in a 60-second
+  loop. It is imported only once the photo is on screen, and stops when it isn't.
+- **`lake-opening.jpg` is the first frame.** Anything that changes the look at t = 0
+  (camera, canoes, trees, ripples, grain, the order random numbers are drawn in) needs
+  a new one, or the picture jumps when the canvas fades in over it.
+- **No motion for whoever asks for less**, or has no WebGL2: they get the scan itself,
+  `lake.jpg`.
+- Same picture in light and dark. Its white and the colour behind it are literals on
+  purpose, like the cover header's.
+
+The scripts that cut the layers out of the scan are not in this repo. They are with the
+project's files, in `homepage-photo/motion-source/`.
 
 ## Dark mode
 
