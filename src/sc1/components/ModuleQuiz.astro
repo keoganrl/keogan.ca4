@@ -1,0 +1,30 @@
+---
+// The closed-book module quiz, with the spaced-review pools from earlier modules.
+import Quiz from './Quiz.svelte';
+import { BANKS } from '../questions';
+import { renderQuestion } from '../lib/tex';
+import { moduleFromUrl } from '../lib/route';
+import { entry, spacedSources, SYLLABUS, indexOf } from '../lib/syllabus';
+import { getCollection } from 'astro:content';
+
+const module = moduleFromUrl(Astro.url);
+const bank = BANKS[module];
+if (!bank) throw new Error(`No question bank for ${module}`);
+
+const spaced = spacedSources(module).map((id) => {
+  const e = entry(id);
+  return {
+    from: `module ${e.label}`,
+    questions: (BANKS[id]?.quiz ?? []).filter((q) => q.spaced).map(renderQuestion),
+  };
+});
+
+// Suggest the next written entry, if there is one.
+const written = new Set((await getCollection('sc1')).map((m) => m.id));
+const after = SYLLABUS.slice(indexOf(module) + 1).find((m) => written.has(m.id));
+const next = after
+  ? { href: `/sc1/${after.id}/`, label: after.kind === 'checkpoint' ? after.title : `Module ${after.label}` }
+  : null;
+---
+
+<Quiz client:visible mode="quiz" module={module} questions={bank.quiz.map(renderQuestion)} spaced={spaced} next={next} />

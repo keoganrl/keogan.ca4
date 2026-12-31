@@ -1,0 +1,28 @@
+---
+// An open-book problem: statement, optional hint, full solution, self-mark.
+// Plain <details>, so hints and solutions work with no script at all.
+import SelfMark from './SelfMark.svelte';
+import { moduleFromUrl } from '../lib/route';
+
+interface Props { id: string; n: number; title?: string }
+const { id, n, title } = Astro.props;
+const module = moduleFromUrl(Astro.url);
+---
+
+<div class="problem" id={`problem-${id}`}>
+  <p class="head"><span class="n">Problem {n}</span>{title && <span class="title">{title}</span>}</p>
+  <div class="statement"><slot /></div>
+  {Astro.slots.has('hint') && (
+    <details><summary>Hint</summary><div class="reveal"><slot name="hint" /></div></details>
+  )}
+  <details><summary>Solution</summary><div class="reveal"><slot name="solution" /></div></details>
+  <SelfMark client:visible module={module} id={id} />
+</div>
+
+<style>
+  .problem { padding: 1.5rem 0; border-top: 1px solid var(--hairline); }
+  .problem:first-of-type { border-top: 0; padding-top: 0.5rem; }
+  .head { display: flex; gap: 0.75rem; align-items: baseline; margin: 0 0 0.6rem !important; }
+  .n { font-size: 0.85rem; color: var(--faint); }
+  .title { color: var(--ink); font-weight: 700; }
+</style>

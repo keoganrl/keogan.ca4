@@ -1,0 +1,42 @@
+---
+// The capstone cell as a signal chain. HTML rather than SVG so it reflows on a phone.
+const stages = [
+  { name: 'Flux bias line', does: 'A current in a nearby wire sets how much flux threads the rf SQUID.', where: 'Module 7' },
+  { name: 'rf SQUID', does: 'Stores the bit. With β<sub>L</sub> above 1 it has two stable states: current circulating one way or the other.', where: 'Modules 5 to 7' },
+  { name: 'QFP latch', does: 'A clocked quantum flux parametron senses which way the current circulates and latches to a big, clean 0 or 1.', where: 'Module 9' },
+  { name: 'Readout', does: 'The latched state shifts a resonator or launches SFQ pulses that can be counted at room temperature.', where: 'Modules 9 and 10' },
+];
+---
+
+<ol class="capstone" aria-label="The capstone cell, from input to output">
+  {stages.map((s, i) => (
+    <li>
+      <p class="stage"><span class="i">{i + 1}</span>{s.name}<span class="where">{s.where}</span></p>
+      <p class="does" set:html={s.does} />
+    </li>
+  ))}
+</ol>
+
+<style>
+  .capstone { list-style: none; padding: 0 !important; margin: 1.75rem 0 2rem !important; }
+  li {
+    position: relative;
+    margin: 0 0 1.4rem !important;
+    padding: 0.8rem 1rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    corner-shape: var(--corner);
+  }
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.6rem;
+    bottom: calc(-1.4rem - 1px);
+    height: 1.4rem;
+    border-left: 1px solid var(--whisper);
+  }
+  .stage { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.25rem !important; color: var(--ink); font-weight: 700; }
+  .i { font-weight: 400; font-size: 0.8rem; color: var(--faint); width: 1rem; }
+  .where { margin-left: auto; font-weight: 400; font-size: 0.8rem; color: var(--faint); white-space: nowrap; }
+  .does { margin: 0 0 0 1.6rem !important; font-size: 0.95rem; line-height: 1.55; }
+</style>

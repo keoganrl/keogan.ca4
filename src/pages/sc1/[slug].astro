@@ -1,0 +1,88 @@
+---
+// One SC1 module. The MDX body holds the seven steps; this page adds the
+// header, the step outline and the links to the modules either side. Every
+// module is open: prev/next and the outline are navigation, never gates.
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StepOutline from '../../sc1/components/StepOutline.svelte';
+import { SYLLABUS, entry, indexOf, type ModuleId } from '../../sc1/lib/syllabus';
+import 'katex/dist/katex.min.css';
+import '../../styles/sc1.css';
+
+export async function getStaticPaths() {
+  const modules = await getCollection('sc1');
+  return modules.map((m) => ({ params: { slug: m.id }, props: { mod: m } }));
+}
+
+const { mod } = Astro.props;
+const id = mod.id as ModuleId;
+const e = entry(id);
+const { Content } = await render(mod);
+
+const written = new Set((await getCollection('sc1')).map((m) => m.id));
+const i = indexOf(id);
+const prev = SYLLABUS[i - 1];
+const next = SYLLABUS[i + 1];
+const label = (m: (typeof SYLLABUS)[number]) => (m.kind === 'checkpoint' ? m.title : `Module ${m.label}`);
+---
+
+<BaseLayout
+  title={`${e.kind === 'checkpoint' ? e.title : `${e.label}. ${e.title}`} · SC1 · Keogan Larade`}
+  description={mod.data.description}
+  bodyClass="sc1"
+  noindex
+>
+  <p class="back"><a href="/sc1/">← SC1</a></p>
+  <p class="kicker">{label(e)} · {e.duration}</p>
+  <h1 class="name">{e.title}</h1>
+  {mod.data.sources && <p class="sources">{mod.data.sources}</p>}
+
+  <StepOutline client:load module={id} />
+
+  <div class="article-body">
+    <Content />
+  </div>
+
+  <nav class="module-nav" aria-label="Other modules">
+    {prev ? (
+      written.has(prev.id) ? (
+        <a class="prev" href={`/sc1/${prev.id}/`}><span class="dir">← {label(prev)}</span><span class="t">{prev.title}</span></a>
+      ) : (
+        <span class="prev unwritten"><span class="dir">← {label(prev)}</span><span class="t">{prev.title}</span><span class="soon">not written yet</span></span>
+      )
+    ) : <span />}
+    {next ? (
+      written.has(next.id) ? (
+        <a class="next" href={`/sc1/${next.id}/`}><span class="dir">{label(next)} →</span><span class="t">{next.title}</span></a>
+      ) : (
+        <span class="next unwritten"><span class="dir">{label(next)} →</span><span class="t">{next.title}</span><span class="soon">not written yet</span></span>
+      )
+    ) : <span />}
+  </nav>
+</BaseLayout>
+
+<style>
+  .kicker { font-size: 0.85rem; color: var(--faint); margin: 0 0 0.9rem; }
+  .name { margin-bottom: 1rem; }
+  .sources { font-size: 0.85rem; color: var(--faint); margin: 0 0 3rem; line-height: 1.5; }
+  .name + :global(nav) { margin-top: 3rem; }
+
+  .module-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem 0 4rem;
+    border-top: 1px solid var(--rule);
+  }
+  .module-nav > * { display: flex; flex-direction: column; gap: 0.3rem; text-decoration: none; color: var(--ink); }
+  .next { text-align: right; align-items: flex-end; }
+  .dir { font-size: 0.85rem; color: var(--faint); }
+  .t { font-size: 1rem; line-height: 1.4; }
+  .unwritten .t { color: var(--muted); }
+  .soon { font-size: 0.8rem; color: var(--faint); }
+  @media (hover: hover) and (pointer: fine) {
+    a.prev .t, a.next .t { transition: transform 1s ease; }
+    a.prev:hover .t { transform: translateX(-3px); transition: transform 0.27s ease; }
+    a.next:hover .t { transform: translateX(3px); transition: transform 0.27s ease; }
+  }
+</style>

@@ -1,0 +1,292 @@
+---
+description: "Module 0 of Superconducting Circuits 1: the Josephson junction, SQUIDs, SFQ logic, the flux qubit and the capstone cell, shown before any of the physics is explained."
+sources: "No set reading. Every idea here is derived properly in a later module, named alongside it."
+---
+
+import Step from '../../sc1/components/Step.astro';
+import Pretest from '../../sc1/components/Pretest.astro';
+import Check from '../../sc1/components/Check.astro';
+import ModuleQuiz from '../../sc1/components/ModuleQuiz.astro';
+import Problem from '../../sc1/components/Problem.astro';
+import Note from '../../sc1/components/Note.astro';
+import Faded from '../../sc1/components/Faded.astro';
+import Circuit from '../../sc1/components/Circuit.astro';
+import Capstone from '../../sc1/components/Capstone.astro';
+import JtlSim from '../../sc1/components/JtlSim.svelte';
+
+<Step step="objectives">
+
+This module is the view from the top: the circuits the course builds toward, shown working before any of them is explained. Nothing here needs to be memorized yet. Every claim gets derived later, and the module that does it is named next to it.
+
+By the end of it you can:
+
+1. Sketch a Josephson junction, a dc SQUID, an rf SQUID and a Josephson transmission line, and say in a sentence what each one does.
+2. State the flux quantum $\Phi_0 = h/2e$ with its value, and use the two facts that follow from it: an SFQ pulse has $\int V\,dt = \Phi_0$, and a junction at voltage $V$ oscillates at $f = V/\Phi_0$.
+3. Trace the capstone cell from its flux bias to its readout.
+4. Use a course simulator: predict, change one input, and explain what moved.
+
+Before reading on, take the pre-test. Guess freely: answering before you know is what makes the notes stick.
+
+<Pretest />
+
+</Step>
+
+<Step step="notes">
+
+### The Josephson junction
+
+Everything in this course is built from one device. Take two pieces of superconductor and separate them with an insulating barrier about a nanometre thick, usually aluminium oxide between niobium films. Electrons travel through a superconductor in bound pairs, and those pairs can tunnel through the barrier together, carrying current across it **with no voltage at all**, up to a maximum called the critical current $I_c$.
+
+<Circuit name="jj" caption="A junction (a), its symbol (b), and the model the course uses for it (c): an ideal junction in parallel with a resistor and a capacitor." />
+
+What sets the current is a phase difference $\varphi$ between the two superconductors, through the two Josephson relations (module 5):
+
+$$
+I = I_c \sin\varphi, \qquad \frac{d\varphi}{dt} = \frac{2\pi}{\Phi_0}\,V .
+$$
+
+The first says the junction carries any supercurrent up to $I_c$ by adjusting its phase. The second says that the moment a voltage appears, the phase starts winding. Put the two together and, for small currents, the junction behaves like an inductor:
+
+$$
+L_J = \frac{\Phi_0}{2\pi I_c \cos\varphi} .
+$$
+
+It's a strange inductor, though: its value depends on the current through it, which is what makes junction circuits nonlinear and useful. A real junction also has some resistance and capacitance in parallel with it, which gives the model in panel (c). How those two shape the junction's behaviour is module 6.
+
+<Check id="c-lj" />
+
+### Flux quanta and SFQ pulses
+
+The constant in those relations is the **flux quantum**,
+
+$$
+\Phi_0 = \frac{h}{2e} \approx 2.07 \times 10^{-15}\ \text{Wb}.
+$$
+
+A closed superconducting loop can only hold magnetic flux in whole multiples of it (module 2). It's a tiny amount of flux: about what the Earth's field puts through a square 6 µm on a side.
+
+Now suppose a junction's phase slips by one full turn, $2\pi$. Integrate the second Josephson relation over the slip and the answer doesn't depend on how fast it happened:
+
+$$
+\int V\,dt = \frac{\Phi_0}{2\pi} \int d\varphi = \Phi_0 .
+$$
+
+So every slip gives a voltage pulse with exactly the same area, about 2 mV·ps: roughly a millivolt for a couple of picoseconds. That pulse is a **single flux quantum**, or SFQ, and it is the bit in SFQ logic. Its presence in a clock period is a 1 and its absence is a 0.
+
+<Check id="c-phi0" />
+
+### SQUIDs
+
+Close a superconducting loop through junctions and you get a SQUID (module 7).
+
+<Circuit name="squids" caption="A dc SQUID (left) has two junctions and a current fed through it. An rf SQUID (right) has one, and is driven by flux from a nearby line." />
+
+The **dc SQUID** has two junctions in parallel. Flux through the loop shifts the phases of the two junctions against each other, so the largest supercurrent the pair can carry rises and falls as the flux changes. The rise and fall repeats once every $\Phi_0$. That makes the dc SQUID the most sensitive magnetometer there is: averaged for a second, a good one resolves around a millionth of a flux quantum.
+
+The **rf SQUID** has a single junction in a loop of inductance $L$. How it behaves depends on one number:
+
+$$
+\beta_L = \frac{2\pi L I_c}{\Phi_0} .
+$$
+
+With $\beta_L > 1$, and the loop biased with half a flux quantum, the circuit has two stable states: current circulating clockwise, or anticlockwise. Its potential energy is a double well, and a bit can sit in either side.
+
+<Check id="c-squid-period" />
+
+### The JTL: a wire for flux quanta
+
+An SFQ pulse can't travel down an ordinary wire without spreading out and fading. Instead it is passed along a **Josephson transmission line**: a row of junctions to ground, joined by small inductors, with every junction fed a bias current of about 70% of its $I_c$.
+
+When one junction slips by $2\pi$, current shifts through the inductor into its neighbour. Pushed past $I_c$, that neighbour slips too, and so on down the line. The flux quantum moves junction by junction, each one re-creating the pulse at full size, so it arrives as sharp as it left. The splitters, merges, flip-flops and clocks of SFQ logic (module 9) are all variations on that idea. You'll drive one in the lab below.
+
+<Check id="c-jtl-bias" />
+
+### From rf SQUID to flux qubit
+
+Make an rf SQUID small, cool it to 10 or 20 mK, and keep it quiet enough, and its two circulating-current states stop behaving like a classical bit. They become the two basis states of a quantum bit, and the circuit can sit in a superposition of both. That is a **flux qubit**. D-Wave's qubits are rf SQUIDs with their single junction swapped for small tunable SQUIDs, so the double well can be reshaped while the processor runs.
+
+SC1 takes the rf SQUID as far as its classical double well. Making it quantum is the opening of SC2.
+
+<Check id="c-qubit" />
+
+### The capstone cell
+
+Module 11 puts it all together. The capstone is one cell that stores a bit in an rf SQUID and reads it out:
+
+<Capstone />
+
+The pieces get built on their own first, as mini-builds in modules 6, 7, 9 and 10. The capstone then wires them together and asks the harder question: does the cell still work when every junction comes out of fabrication a few percent off its design value?
+
+### How the simulators work
+
+Every lab in the course is a simulator like the one below. It solves the same equations you'll derive, numerically and in the browser, and the sliders are the physical parameters in those equations. Nothing is pre-recorded and nothing is hidden: if it moves on screen, it's because the equations say so.
+
+The way to use them is the same each time. **Predict first**, in writing. Then change one thing, and explain what moved. A simulator you only play with teaches far less than one you've bet against.
+
+</Step>
+
+<Step step="examples">
+
+<Faded kind="worked" title="How big is a flux quantum, and an SFQ pulse?">
+
+Start from the constants. Planck's constant is $h = 6.626 \times 10^{-34}$ J·s and the electron charge is $e = 1.602 \times 10^{-19}$ C. The charge carriers are pairs, so the charge is $2e$:
+
+$$
+\Phi_0 = \frac{h}{2e} = \frac{6.626 \times 10^{-34}}{2 \times 1.602 \times 10^{-19}} = 2.068 \times 10^{-15}\ \text{Wb}.
+$$
+
+A weber is a volt-second, so $\Phi_0 = 2.068 \times 10^{-15}$ V·s, or $2.068$ mV·ps. An SFQ pulse has exactly that area. If it lasts about $\tau = 2$ ps, its height is roughly
+
+$$
+V \approx \frac{\Phi_0}{\tau} = \frac{2.068\ \text{mV·ps}}{2\ \text{ps}} \approx 1\ \text{mV}.
+$$
+
+Quick check on the units: a flux divided by a time is a voltage, by Faraday's law. Keep both numbers, 2 mV·ps and about a millivolt, in your head; they come back in every module from 5 on.
+
+</Faded>
+
+<Faded kind="faded" title="The Josephson frequency">
+
+A junction is held at a steady $V = 100\ \mu$V. How fast does its supercurrent oscillate?
+
+The phase winds at a constant rate, $d\varphi/dt = 2\pi V/\Phi_0$. The current is $I_c \sin\varphi$, so one full cycle of current is one full turn of phase. The frequency is that rate divided by $2\pi$:
+
+$$
+f = \frac{1}{2\pi}\frac{d\varphi}{dt} = \frac{V}{\Phi_0}.
+$$
+
+That's 483.6 GHz for every millivolt. Now finish it yourself:
+
+<Check id="f-josephson" label="Your step" />
+
+</Faded>
+
+<Faded kind="solo" title="Why heat doesn't flip a junction">
+
+The energy a junction hands over when it switches is about $I_c\Phi_0$. The scale of thermal noise is $k_BT$. Compare the two at 4.2 K, the temperature of liquid helium, for $I_c = 100\ \mu$A.
+
+<Check id="s-energy" label="On your own" />
+
+</Faded>
+
+</Step>
+
+<Step step="lab">
+
+**Lab: push a flux quantum down a JTL.** Ten junctions, each to ground, joined by inductors and fed the same bias current. Press **Send** and a source on the left delivers exactly one flux quantum into the first junction.
+
+Before you press anything, write down a prediction in the box at the end of this step: will the pulse get faster or slower as you turn the bias down, and is there a bias below which it won't make it at all?
+
+<JtlSim client:visible />
+
+Work through these in order. Each one changes a single slider from the defaults (Reset puts them back).
+
+1. **Defaults.** Send one. Watch the dials turn one after another and the pulses march down the traces. Read off the delay per junction, and check the pulse area is $1.00\,\Phi_0$.
+2. **Bias.** Turn the bias down a step at a time and send each time. How does the delay change? Find the lowest bias that still delivers the flux quantum.
+3. **Coupling.** Set $\beta_L$ to 2, then 4, and repeat step 2 at each. What happens to the lowest working bias as the inductors get bigger? Why would it?
+4. **Damping.** Back to defaults, then raise $\beta_c$. Somewhere around 3, the line misbehaves. What does it do?
+5. **Too much bias.** Back to defaults, then push the bias to 1.00. Explain what you see in one sentence.
+
+<Note id="lab-notes" label="Prediction and lab notes" rows={6} placeholder="Before: I think... / Step 2: lowest bias was..." />
+
+</Step>
+
+<Step step="problems">
+
+Open book. Work each one on paper first, then compare against the solution and mark how it went.
+
+<Problem id="p-loop" n={1} title="One flux quantum in a loop">
+
+A square superconducting loop is 10 µm on a side. What uniform field $B$ puts exactly one flux quantum through it? The Earth's field is about 50 µT: if this loop is cooled through $T_c$ sitting in the Earth's field, roughly how many flux quanta get trapped?
+
+<Fragment slot="hint">Flux is field times area, and the loop can only hold a whole number of quanta.</Fragment>
+
+<Fragment slot="solution">
+
+The area is $A = (10 \times 10^{-6})^2 = 10^{-10}$ m², so
+
+$$
+B = \frac{\Phi_0}{A} = \frac{2.068 \times 10^{-15}}{10^{-10}} = 20.7\ \mu\text{T}.
+$$
+
+The Earth's field puts $50 / 20.7 \approx 2.4$ quanta through it, so the loop traps about 2. That stray flux shifts every circuit built on the loop, which is why superconducting chips are cooled inside magnetic shields. Module 8 covers what trapped flux does to thin films.
+
+</Fragment>
+
+</Problem>
+
+<Problem id="p-power" n={2} title="Where RSFQ's power goes">
+
+A chip has 10,000 junctions, each with $I_c = 150\ \mu$A and biased at $0.7\,I_c$. Every junction switches once per clock cycle at 20 GHz.
+
+1. What power goes into switching? Use $P = N f I_b \Phi_0$.
+2. In classic RSFQ, each junction's bias comes through a resistor from a 2.5 mV supply, and that resistor burns $I_b V_b$ all the time. What is that static power?
+3. What fraction of the total does the switching account for?
+
+<Fragment slot="solution">
+
+The bias is $I_b = 0.7 \times 150 = 105\ \mu$A.
+
+1. $P_{\text{dyn}} = 10^4 \times 2 \times 10^{10} \times 1.05 \times 10^{-4} \times 2.068 \times 10^{-15} = 43\ \mu$W.
+2. $P_{\text{static}} = N I_b V_b = 10^4 \times 1.05 \times 10^{-4} \times 2.5 \times 10^{-3} = 2.6$ mW.
+3. $43\ \mu\text{W} / (2.6\ \text{mW} + 43\ \mu\text{W}) \approx 1.6\%$.
+
+Almost all the power goes into heating bias resistors, not into computing. Energy-efficient RSFQ (ERSFQ, module 9) replaces those resistors with junctions and inductors to get rid of the static part.
+
+</Fragment>
+
+</Problem>
+
+<Problem id="p-lj" n={3} title="An inductor that depends on its current">
+
+A junction has $I_c = 50\ \mu$A. Find $L_J$ at $\varphi = 0$ and at $\varphi = \pi/3$. What happens to $L_J$ as $\varphi$ approaches $\pi/2$, and what does it mean for it to go negative beyond that?
+
+<Fragment slot="solution">
+
+$$
+L_J(0) = \frac{\Phi_0}{2\pi I_c} = \frac{2.068 \times 10^{-15}}{2\pi \times 5 \times 10^{-5}} = 6.58\ \text{pH}.
+$$
+
+At $\varphi = \pi/3$, $\cos\varphi = 1/2$, so $L_J$ doubles to $13.2$ pH. As $\varphi \to \pi/2$ the current reaches $I_c$ and $L_J$ grows without limit. Past $\pi/2$ it is negative: pushing more phase across the junction now gives less current. A junction alone can't sit there stably, but in a loop with a big enough ordinary inductance it can, and that is exactly the condition $\beta_L > 1$ that gives the rf SQUID its two wells (module 7).
+
+</Fragment>
+
+</Problem>
+
+<Problem id="p-betal" n={4} title="Is this rf SQUID hysteretic?">
+
+An rf SQUID has loop inductance $L = 200$ pH and a junction with $I_c = 5\ \mu$A. Find $\beta_L$. Does it have two stable states at half a flux quantum? What is the smallest $I_c$ that would still give two?
+
+<Fragment slot="solution">
+
+$$
+\beta_L = \frac{2\pi L I_c}{\Phi_0} = \frac{2\pi \times 2 \times 10^{-10} \times 5 \times 10^{-6}}{2.068 \times 10^{-15}} = 3.04 .
+$$
+
+That's above 1, so yes: two wells. Setting $\beta_L = 1$ gives the smallest critical current that still works, $I_c = \Phi_0 / 2\pi L = 1.65\ \mu$A. D-Wave's qubits make that barrier tunable while the processor runs, which is how an anneal turns the double well on.
+
+</Fragment>
+
+</Problem>
+
+</Step>
+
+<Step step="quiz" toggle={false}>
+
+Closed book: try it without scrolling up. Each question checks one of the objectives at the top. Starting with module 1, quizzes also pull in a few questions from one and three modules back, drawn fresh on every attempt.
+
+<ModuleQuiz />
+
+</Step>
+
+<Step step="summary">
+
+The last step is a plain-language summary, written from memory. If you can't explain it simply, that's the part to go back over.
+
+<Note id="summary" label="In one paragraph: what is a flux quantum, and how do the junction, the JTL, the SQUIDs and the capstone cell each use it?" rows={7} />
+
+And one more, to look back on at the end of module 11:
+
+<Note id="expectations" label="What do you expect to understand by the end of the course that you don't now?" rows={4} />
+
+</Step>

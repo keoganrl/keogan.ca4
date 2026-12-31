@@ -42,4 +42,16 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { writing, projects };
+// SC1 course modules, one MDX file each, named by syllabus id
+// (src/sc1/lib/syllabus.ts holds the order, numbering and titles).
+const sc1 = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/sc1' }),
+  schema: z.object({
+    /** Book sections this module follows, shown under the title. */
+    sources: z.string().optional(),
+    /** For the page's meta description. */
+    description: z.string(),
+  }),
+});
+
+export const collections = { writing, projects, sc1 };

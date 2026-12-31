@@ -1,0 +1,12 @@
+---
+import Quiz from './Quiz.svelte';
+import { BANKS } from '../questions';
+import { renderQuestion } from '../lib/tex';
+import { moduleFromUrl } from '../lib/route';
+
+const module = moduleFromUrl(Astro.url);
+const bank = BANKS[module];
+if (!bank) throw new Error(`No question bank for ${module}`);
+---
+
+<Quiz client:visible mode="pretest" module={module} questions={bank.pretest.map(renderQuestion)} />

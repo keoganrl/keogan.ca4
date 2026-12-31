@@ -1,0 +1,9 @@
+---
+import Notepad from './Notepad.svelte';
+import { moduleFromUrl } from '../lib/route';
+interface Props { id: string; label: string; rows?: number; placeholder?: string }
+const props = Astro.props;
+const module = moduleFromUrl(Astro.url);
+---
+
+<Notepad client:visible module={module} {...props} />
